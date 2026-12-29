@@ -3,6 +3,14 @@
 机械革命耀世 16 Ultra（同方 X6AR55xY / EC project 26）第三方控制台，用来替代官方控制中心。  
 **WinUI 3 · C# · .NET 8 · Windows App SDK 2.4**，Material 3 Expressive 视觉风格 + 系统亚克力。
 
+## 截图
+
+![仪表盘](docs/screenshots/dashboard.png)
+
+| 性能模式 | 键盘灯光 |
+|---|---|
+| ![性能模式](docs/screenshots/performance.png) | ![键盘灯光](docs/screenshots/lighting.png) |
+
 ## 功能
 
 - **仪表盘** — CPU / GPU 温度、功耗、负载、双风扇转速实时卡片，60 点趋势曲线，波浪进度条
