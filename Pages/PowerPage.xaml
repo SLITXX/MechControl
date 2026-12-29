@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Pages.PowerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MechControl.Controls"
+    xmlns:motion="using:MechControl.Motion">
+
+    <UserControl.Resources>
+        <!-- 键控样式不会继承隐式 TextBlock 样式，字体必须显式写死。 -->
+        <Style x:Key="TelemetryLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+
+        <Style x:Key="TelemetryValueStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
+
+        <Style x:Key="TelemetryUnitStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Opacity" Value="0.45" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,0,3" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Spacing="3" Margin="0,0,0,16">
+            <TextBlock Text="电源" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="电池健康、供电行为与系统电源" FontSize="12" Opacity="0.55" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+
+                <!-- 电池状态 -->
+                <Border Background="{ThemeResource McSecondaryContainerBrush}" CornerRadius="20" Padding="20">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:AnimatedNumber x:Name="BatteryValue" Text="--" FontSize="40" FontWeight="SemiBold"
+                                                         Foreground="{ThemeResource McOnSecondaryContainerBrush}" />
+                                <TextBlock Text="电池电量" FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,8"
+                                           Opacity="0.7" Foreground="{ThemeResource McOnSecondaryContainerBrush}" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="AcText" Text="--" FontSize="13"
+                                           Foreground="{ThemeResource McOnSecondaryContainerBrush}" />
+                                <TextBlock x:Name="LimitText" Text="上限 --" FontSize="13" Opacity="0.8"
+                                           Foreground="{ThemeResource McOnSecondaryContainerBrush}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <controls:WaveProgress x:Name="BatteryWave" Height="12" />
+
+                        <TextBlock x:Name="BatteryGuardStatus" Text="正在读取限充状态…" FontSize="12" Opacity="0.7"
+                                   Foreground="{ThemeResource McOnSecondaryContainerBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 电池遥测（只读） -->
+                <TextBlock Text="电池遥测" FontSize="12" Opacity="0.55" />
+                <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                    <Grid ColumnSpacing="16" RowSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="健康度" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <controls:AnimatedNumber x:Name="HealthValue" Text="--" FontSize="20" FontWeight="SemiBold"
+                                                         Foreground="{ThemeResource McOnSurfaceBrush}"
+                                                         VerticalAlignment="Bottom" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="循环次数" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock x:Name="CycleValue" Text="--" Style="{StaticResource TelemetryValueStyle}" />
+                                <TextBlock Text="次" Style="{StaticResource TelemetryUnitStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="2">
+                            <TextBlock Text="电池温度" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock x:Name="BatteryTempValue" Text="--" Style="{StaticResource TelemetryValueStyle}" />
+                                <TextBlock Text="°C" Style="{StaticResource TelemetryUnitStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" Spacing="2">
+                            <TextBlock Text="电压" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock x:Name="VoltageValue" Text="--" Style="{StaticResource TelemetryValueStyle}" />
+                                <TextBlock Text="V" Style="{StaticResource TelemetryUnitStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Spacing="2">
+                            <TextBlock Text="充电功率" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock x:Name="ChargePowerValue" Text="--" Style="{StaticResource TelemetryValueStyle}" />
+                                <TextBlock Text="W" Style="{StaticResource TelemetryUnitStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                            <TextBlock Text="放电功率" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock x:Name="DischargePowerValue" Text="--" Style="{StaticResource TelemetryValueStyle}" />
+                                <TextBlock Text="W" Style="{StaticResource TelemetryUnitStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Spacing="2">
+                            <TextBlock Text="设计容量" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock x:Name="DesignCapacityValue" Text="--" Style="{StaticResource TelemetryValueStyle}" />
+                                <TextBlock Text="Wh" Style="{StaticResource TelemetryUnitStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="3" Spacing="2">
+                            <TextBlock Text="满充容量" Style="{StaticResource TelemetryLabelStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock x:Name="FullCapacityValue" Text="--" Style="{StaticResource TelemetryValueStyle}" />
+                                <TextBlock Text="Wh" Style="{StaticResource TelemetryUnitStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 电池健康 -->
+                <TextBlock Text="电池健康" FontSize="12" Opacity="0.55" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:ModeCard x:Name="CardLong" Title="长效" Subtitle="满电 100 · 长时间离电" Glyph="&#xE862;" Tag="100" Clicked="Health_Click" />
+                    <controls:ModeCard x:Name="CardBalance" Title="均衡" Subtitle="上限 80 · 日常推荐" Glyph="&#xE7FC;" Tag="80" Clicked="Health_Click" />
+                    <controls:ModeCard x:Name="CardStation" Title="工作站" Subtitle="40–60 · 长期插电" Glyph="&#xE7F1;" Tag="60" Clicked="Health_Click" />
+                </StackPanel>
+
+                <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                    <Grid>
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="限充守护" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="门控被固件或官方服务重置时自动补写" FontSize="12" Opacity="0.55" />
+                        </StackPanel>
+                        <controls:M3Switch x:Name="ChargeGuardSwitch" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" Toggled="ChargeGuard_Toggled" />
+                    </Grid>
+                </Border>
+
+                <!-- 供电行为 -->
+                <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                    <StackPanel Spacing="20">
+                        <Grid>
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="关机 USB 供电" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="关机或休眠后继续给 USB 设备供电" FontSize="12" Opacity="0.55" />
+                            </StackPanel>
+                            <controls:M3Switch x:Name="UsbSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Toggled="Usb_Toggled" />
+                        </Grid>
+
+                        <Grid>
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="来电自动开机" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="关机状态下接上电源自动开机" FontSize="12" Opacity="0.55" />
+                            </StackPanel>
+                            <controls:M3Switch x:Name="AcBootSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Toggled="AcBoot_Toggled" />
+                        </Grid>
+
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Text="Windows 电源模式" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="最佳能效 / 平衡 / 最佳性能；切换性能挡位时会自动同步"
+                                           FontSize="12" Opacity="0.55" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- M3E 液态三段：单个胶囊指示器在三个模式间滑动。 -->
+                            <Border Grid.Column="1" Background="{ThemeResource McSurfaceContainerHighestBrush}"
+                                    CornerRadius="17" Padding="3" VerticalAlignment="Center">
+                                <Grid x:Name="OverlaySegmentHost">
+                                    <Border x:Name="OverlayIndicator" Width="76" Height="30" CornerRadius="14"
+                                            HorizontalAlignment="Left" VerticalAlignment="Center"
+                                            Background="{ThemeResource McPrimaryContainerBrush}"
+                                            IsHitTestVisible="False">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="OverlayIndicatorTransform" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Spacing="0">
+                                        <Button x:Name="OverlayEfficiencyButton" Style="{StaticResource McButtonStyle}" Content="最佳能效" Tag="efficiency"
+                                                Width="76" Height="30" CornerRadius="14" Padding="0"
+                                                HorizontalContentAlignment="Center" FontSize="12"
+                                                Background="Transparent" BorderThickness="0"
+                                                Click="PowerOverlay_Click"
+                                                motion:PressFeedback.Suppress="True" />
+                                        <Button x:Name="OverlayBalancedButton" Style="{StaticResource McButtonStyle}" Content="平衡" Tag="balanced"
+                                                Width="76" Height="30" CornerRadius="14" Padding="0"
+                                                HorizontalContentAlignment="Center" FontSize="12"
+                                                Background="Transparent" BorderThickness="0"
+                                                Click="PowerOverlay_Click"
+                                                motion:PressFeedback.Suppress="True" />
+                                        <Button x:Name="OverlayPerformanceButton" Style="{StaticResource McButtonStyle}" Content="最佳性能" Tag="performance"
+                                                Width="76" Height="30" CornerRadius="14" Padding="0"
+                                                HorizontalContentAlignment="Center" FontSize="12"
+                                                Background="Transparent" BorderThickness="0"
+                                                Click="PowerOverlay_Click"
+                                                motion:PressFeedback.Suppress="True" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                    </StackPanel>
+                </Border>
+
+                <TextBlock
+                    x:Name="StatusText"
+                    FontSize="12"
+                    Opacity="0.55"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Pages.GpuModePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MechControl.Controls">
+
+    <UserControl.Resources>
+        <!-- 键控 TextBlock 样式必须显式写字体，不会继承隐式样式 -->
+        <Style x:Key="InfoLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="InfoValueStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="TableHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="TableLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="TableValueStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题区：与性能页保持同一排版 -->
+        <StackPanel Spacing="3" Margin="0,0,0,16">
+            <TextBlock Text="显卡模式" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="Optimus / 独显直连 / 核显" FontSize="12" Opacity="0.55" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+
+                <!-- 三张模式卡：hover / pressed / 选中态全部由 ModeCard 自带实现 -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:ModeCard
+                        x:Name="CardHybrid"
+                        Title="混合模式"
+                        Subtitle="Optimus · 智能切换"
+                        Glyph="&#xE8AB;"
+                        Tag="Hybrid"
+                        Clicked="Card_Click" />
+                    <controls:ModeCard
+                        x:Name="CardDiscrete"
+                        Title="独显直连"
+                        Subtitle="仅 NVIDIA · 最高性能"
+                        Glyph="&#xE945;"
+                        Tag="Discrete"
+                        Clicked="Card_Click" />
+                    <controls:ModeCard
+                        x:Name="CardIntegrated"
+                        Title="核显模式"
+                        Subtitle="处理器核显 · 省电"
+                        Glyph="&#xE83F;"
+                        Tag="Integrated"
+                        Clicked="Card_Click" />
+                </StackPanel>
+
+                <TextBlock
+                    x:Name="StatusText"
+                    FontSize="12"
+                    Opacity="0.6"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+
+                <!-- 宽屏两列：左侧链路 + 对比，右侧设备状态 + 急救说明；窄屏由代码纵向堆叠 -->
+                <Grid
+                    x:Name="BodyGrid"
+                    ColumnSpacing="12"
+                    RowSpacing="12"
+                    SizeChanged="BodyGrid_SizeChanged">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel x:Name="LeftColumn" Grid.Row="0" Grid.Column="0" Spacing="12">
+
+                        <controls:GpuRoutingDiagram x:Name="RoutingDiagram" />
+
+                        <!-- 模式对比 -->
+                        <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="模式对比" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock Text="按使用场景选择，切换均需重启" FontSize="12" Opacity="0.55" />
+                                </StackPanel>
+
+                                <Border
+                                    Background="{ThemeResource McSurfaceContainerHighBrush}"
+                                    CornerRadius="16"
+                                    Padding="12">
+                                    <Grid ColumnSpacing="8" RowSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="混合" Style="{StaticResource TableHeaderStyle}" />
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="独显直连" Style="{StaticResource TableHeaderStyle}" />
+                                        <TextBlock Grid.Row="0" Grid.Column="3" Text="核显" Style="{StaticResource TableHeaderStyle}" />
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="游戏性能" Style="{StaticResource TableLabelStyle}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="自动" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="最高" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="受限" Style="{StaticResource TableValueStyle}" />
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="续航" Style="{StaticResource TableLabelStyle}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="较长" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="较短" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="3" Text="最长" Style="{StaticResource TableValueStyle}" />
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="外接显示器" Style="{StaticResource TableLabelStyle}" />
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="✓" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="✓" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="3" Grid.Column="3" Text="—" Style="{StaticResource TableValueStyle}" />
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Optimus" Style="{StaticResource TableLabelStyle}" />
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="✓" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="4" Grid.Column="2" Text="—" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="4" Grid.Column="3" Text="—" Style="{StaticResource TableValueStyle}" />
+
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="切换后是否需要重启" Style="{StaticResource TableLabelStyle}" />
+                                        <TextBlock Grid.Row="5" Grid.Column="1" Text="需要" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="5" Grid.Column="2" Text="需要" Style="{StaticResource TableValueStyle}" />
+                                        <TextBlock Grid.Row="5" Grid.Column="3" Text="需要" Style="{StaticResource TableValueStyle}" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel x:Name="RightColumn" Grid.Row="0" Grid.Column="1" Spacing="12">
+
+                        <!-- 设备状态 -->
+                        <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="设备状态" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock Text="固件与当前硬件" FontSize="12" Opacity="0.55" />
+                                </StackPanel>
+
+                                <Grid ColumnSpacing="12" RowSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="当前固件模式" Style="{StaticResource InfoLabelStyle}" />
+                                    <TextBlock x:Name="FirmwareModeValue" Grid.Row="0" Grid.Column="1" Text="--" Style="{StaticResource InfoValueStyle}" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="待生效模式" Style="{StaticResource InfoLabelStyle}" />
+                                    <TextBlock x:Name="PendingModeValue" Grid.Row="1" Grid.Column="1" Text="无" Style="{StaticResource InfoValueStyle}" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Intel 核显" Style="{StaticResource InfoLabelStyle}" />
+                                    <TextBlock x:Name="IntelGpuValue" Grid.Row="2" Grid.Column="1" Text="读取中…" Style="{StaticResource InfoValueStyle}" />
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="NVIDIA 独显" Style="{StaticResource InfoLabelStyle}" />
+                                    <TextBlock x:Name="NvidiaGpuValue" Grid.Row="3" Grid.Column="1" Text="读取中…" Style="{StaticResource InfoValueStyle}" />
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="NVIDIA 驱动" Style="{StaticResource InfoLabelStyle}" />
+                                    <TextBlock x:Name="NvidiaDriverValue" Grid.Row="4" Grid.Column="1" Text="读取中…" Style="{StaticResource InfoValueStyle}" />
+                                </Grid>
+
+                                <Button
+                                    x:Name="RestartNowButton"
+                                    Content="立即重启"
+                                    Style="{StaticResource FilledButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Visibility="Collapsed"
+                                    Click="RestartNow_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 常驻急救说明 -->
+                        <Border
+                            Background="{ThemeResource McSurfaceContainerBrush}"
+                            CornerRadius="20"
+                            Padding="16">
+                            <TextBlock
+                                Text="黑屏时长按电源键关机，进 BIOS 恢复显卡模式。"
+                                FontSize="12"
+                                Opacity="0.55"
+                                TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

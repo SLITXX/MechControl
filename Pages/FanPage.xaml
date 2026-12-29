@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Pages.FanPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MechControl.Controls"
+    xmlns:motion="using:MechControl.Motion">
+
+    <UserControl.Resources>
+        <Style x:Key="SegmentButtonStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Height" Value="40" />
+            <!-- 非悬浮段要能缩到 82：MinWidth 必须低于它，Padding 也要留出文字宽度。
+                 原来 MinWidth=104 + Padding=22 会把缩段钳在 104，权重让位失效。 -->
+            <Setter Property="MinWidth" Value="80" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="RampButtonStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Width" Value="52" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,16">
+            <StackPanel Spacing="4">
+                <TextBlock Text="风扇控制" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock Text="16 档曲线 · 上下拖动节点" FontSize="12" Opacity="0.6" />
+            </StackPanel>
+            <controls:FanGlyph x:Name="HeaderFanIcon" Width="34" Height="34" Opacity="0.55"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               RenderTransformOrigin="0.5,0.5" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+
+                <!-- CPU / GPU 分段 -->
+                <Border
+                    Background="{ThemeResource McSurfaceContainerHighBrush}"
+                    CornerRadius="22"
+                    Padding="2"
+                    HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button x:Name="CpuTab" Style="{StaticResource SegmentButtonStyle}" Content="CPU 风扇" Click="Tab_Click" Tag="cpu" />
+                        <Button x:Name="GpuTab" Style="{StaticResource SegmentButtonStyle}" Content="GPU 风扇" Click="Tab_Click" Tag="gpu" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 曲线编辑器 -->
+                <Border
+                    Background="{ThemeResource McSurfaceContainerBrush}"
+                    CornerRadius="20"
+                    Padding="16">
+                    <StackPanel Spacing="8">
+                        <controls:FanCurveEditor x:Name="Editor" Height="320" />
+
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:MorphButton
+                                    x:Name="ApplyButton"
+                                    Content="应用曲线"
+                                    Height="40"
+                                    CornerRadius="20"
+                                    Padding="22,0"
+                                    Click="Apply_Click" />
+                                <controls:MorphButton
+                                    x:Name="ReloadButton"
+                                    Content="重新读取"
+                                    Height="40"
+                                    CornerRadius="20"
+                                    Padding="22,0"
+                                    Click="Reload_Click" />
+                                <controls:MorphButton
+                                    x:Name="ResetButton"
+                                    Content="恢复出厂曲线"
+                                    Height="40"
+                                    CornerRadius="20"
+                                    Padding="22,0"
+                                    Click="Reset_Click" />
+                                <controls:MorphButton
+                                    x:Name="RestoreAutoButton"
+                                    Content="恢复自动"
+                                    Height="40"
+                                    CornerRadius="20"
+                                    Padding="22,0"
+                                    Click="RestoreAuto_Click" />
+                            </StackPanel>
+
+                            <TextBlock
+                                x:Name="StatusText"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Opacity="0.6"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 风扇策略 -->
+                <Border
+                    Background="{ThemeResource McSurfaceContainerBrush}"
+                    CornerRadius="20"
+                    Padding="20">
+                    <StackPanel Spacing="16">
+
+                        <Grid>
+                            <StackPanel Spacing="3" Margin="0,0,140,0">
+                                <TextBlock Text="风扇升速" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="数值越大越平缓，避免转速忽高忽低" FontSize="12" Opacity="0.55" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="4">
+                                <Border
+                                    Background="{ThemeResource McSurfaceContainerHighBrush}"
+                                    CornerRadius="19"
+                                    Padding="3"
+                                    HorizontalAlignment="Right">
+                                    <Grid x:Name="RampSegmentHost">
+                                        <Border
+                                            x:Name="RampIndicator"
+                                            Width="52"
+                                            Height="34"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            CornerRadius="16"
+                                            Background="{ThemeResource McPrimaryContainerBrush}"
+                                            Visibility="Collapsed"
+                                            IsHitTestVisible="False">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform x:Name="RampIndicatorTransform" />
+                                            </Border.RenderTransform>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" Spacing="0">
+                                            <Button x:Name="RampSlowButton" Content="慢" Tag="1000"
+                                                    Style="{StaticResource RampButtonStyle}" Click="Ramp_Click"
+                                                    motion:PressFeedback.Suppress="True" />
+                                            <Button x:Name="RampStandardButton" Content="标准" Tag="300"
+                                                    Style="{StaticResource RampButtonStyle}" Click="Ramp_Click"
+                                                    motion:PressFeedback.Suppress="True" />
+                                            <Button x:Name="RampFastButton" Content="快" Tag="100"
+                                                    Style="{StaticResource RampButtonStyle}" Click="Ramp_Click"
+                                                    motion:PressFeedback.Suppress="True" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <TextBlock x:Name="RampStatusText" Text="读取中" FontSize="11" Opacity="0.45"
+                                           HorizontalAlignment="Right" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <StackPanel Spacing="3" Margin="0,0,120,0">
+                                <TextBlock Text="过热失效保护" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="持续 95 °C 达 5 秒时强制拉满风扇，回落到 85 °C 以下恢复" FontSize="12"
+                                           Opacity="0.55" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <controls:M3Switch x:Name="SafetySwitch" HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" Toggled="Safety_Toggled" />
+                        </Grid>
+
+                        <TextBlock x:Name="SafetyStatusText" Text="过热保护未启用" FontSize="11" Opacity="0.45"
+                                   TextWrapping="Wrap" />
+
+                        <!-- Smart Fan：寄存器未暴露，禁用并说明 -->
+                        <Border Background="{ThemeResource McSurfaceContainerHighBrush}" CornerRadius="16"
+                                Padding="12" Opacity="0.7">
+                            <Grid>
+                                <StackPanel Spacing="3" Margin="0,0,120,0">
+                                    <TextBlock Text="Smart Fan" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock Text="所有风扇跟随同一温度源" FontSize="12" Opacity="0.55" />
+                                    <TextBlock Text="固件未暴露该寄存器，暂不可用" FontSize="11" Opacity="0.45" />
+                                </StackPanel>
+                                <controls:M3Switch HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   IsEnabled="False" IsTabStop="False" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock
+                    x:Name="HintText"
+                    Margin="4,0,0,0"
+                    FontSize="12"
+                    Opacity="0.5"
+                    TextWrapping="Wrap"
+                    Text="写入会同时提交温度阈值与 duty 表，中途失败会中止且不提交 latch。" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

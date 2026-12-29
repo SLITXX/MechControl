@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Controls.AutomationRoutingView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <Style x:Key="SmallButtonStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题与说明 -->
+        <Grid>
+            <StackPanel Spacing="2" Margin="0,0,96,0">
+                <TextBlock Text="自动配置" FontSize="13" FontWeight="SemiBold" />
+                <TextBlock
+                    x:Name="HintText"
+                    Text="点左侧事件，再点右侧配置；也可以按住事件直接拖过去。"
+                    FontSize="11"
+                    Opacity="0.55"
+                    MaxWidth="220"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="4"
+                        HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button
+                    x:Name="DisconnectButton"
+                    Content="断开"
+                    Style="{StaticResource SmallButtonStyle}"
+                    Visibility="Collapsed"
+                    Click="Disconnect_Click" />
+                <Button
+                    x:Name="BodyToggle"
+                    Style="{StaticResource McChevronButtonStyle}"
+                    ToolTipService.ToolTip="展开自动配置"
+                    AutomationProperties.Name="展开自动配置"
+                    Click="BodyToggle_Click">
+                    <FontIcon Glyph="&#xE70D;" FontSize="14" Opacity="0.7"
+                              RenderTransformOrigin="0.5,0.5">
+                        <FontIcon.RenderTransform>
+                            <RotateTransform x:Name="BodyChevronTransform" />
+                        </FontIcon.RenderTransform>
+                    </FontIcon>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 可折叠内容：默认收起，箭头展开 -->
+        <StackPanel x:Name="BodyPanel" Grid.Row="1"
+                    Height="0" Opacity="0" Visibility="Collapsed">
+            <!-- 总开关关闭提示 -->
+            <Border
+                x:Name="OffBanner"
+                Margin="0,10,0,0"
+                Padding="12,8"
+                CornerRadius="12"
+                Background="{ThemeResource McSurfaceContainerHighestBrush}"
+                Visibility="Collapsed">
+                <TextBlock
+                    x:Name="OffBannerText"
+                    Text="总开关已关闭，下面的规则不会执行"
+                    FontSize="11"
+                    Opacity="0.7"
+                    MaxWidth="240"
+                    TextWrapping="Wrap" />
+            </Border>
+
+            <!-- 左事件 → 右配置 -->
+            <Grid x:Name="RouteGrid" Margin="0,12,0,0" ColumnSpacing="0"
+                  Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="190" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel x:Name="TriggerList" Spacing="12" VerticalAlignment="Top"
+                            HorizontalAlignment="Stretch" />
+
+                <Canvas
+                    x:Name="LineLayer"
+                    Grid.Column="1"
+                    Height="512"
+                    IsHitTestVisible="True" />
+
+                <StackPanel x:Name="ProfileList" Grid.Column="2" Spacing="8" VerticalAlignment="Top"
+                            HorizontalAlignment="Stretch" />
+            </Grid>
+
+            <!-- 图例 -->
+            <StackPanel
+                Margin="0,10,0,0"
+                Orientation="Horizontal"
+                Spacing="14">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Rectangle Width="18" Height="2" RadiusX="1" RadiusY="1"
+                               Fill="{ThemeResource McPrimaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="已启用" FontSize="10" Opacity="0.6" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Line X1="0" Y1="1" X2="18" Y2="1" Stroke="{ThemeResource McOutlineBrush}"
+                          StrokeThickness="2" StrokeDashArray="2,2" VerticalAlignment="Center" />
+                    <TextBlock Text="已停用" FontSize="10" Opacity="0.6" />
+                </StackPanel>
+                <TextBlock Text="点圆点切换" FontSize="10" Opacity="0.45" />
+            </StackPanel>
+        </StackPanel>
+
+    </Grid>
+</UserControl>

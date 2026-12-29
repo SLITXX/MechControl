@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Controls.Sparkline"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="Host">
+        <Path x:Name="FillPath" />
+        <Path x:Name="LinePath" StrokeThickness="1.6" StrokeLineJoin="Round" />
+        <Canvas x:Name="Overlay" IsHitTestVisible="False">
+            <Ellipse x:Name="HeadDot" Width="6" Height="6" Opacity="0" />
+        </Canvas>
+    </Grid>
+</UserControl>

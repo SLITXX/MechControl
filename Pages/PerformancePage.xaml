@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Pages.PerformancePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MechControl.Controls"
+    xmlns:motion="using:MechControl.Motion">
+
+    <UserControl.Resources>
+        <Style x:Key="ModeCardStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+            <Setter Property="Height" Value="150" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="{ThemeResource McSurfaceContainerBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="StepButtonStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Background" Value="{ThemeResource McSurfaceContainerHighBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!-- 狂暴子模式胶囊：与灯效页的分段按钮保持同一手感。 -->
+        <Style x:Key="SubModeButtonStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="MinWidth" Value="92" />
+            <Setter Property="CornerRadius" Value="17" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Spacing="3" Margin="0,0,0,16">
+            <TextBlock Text="性能模式" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="功耗墙、显卡超频与风扇策略" FontSize="12" Opacity="0.55" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+
+                <!-- 四模式卡：选中态形状聚焦 + 权重让位 -->
+                <Grid x:Name="ModeRowHost">
+                    <StackPanel x:Name="ModeRow" Orientation="Horizontal" Spacing="8">
+                        <controls:ModeCard x:Name="CardOffice" Title="办公" Subtitle="低功耗 · 安静" Glyph="&#xE7C1;" Tag="0" Clicked="Card_Click" />
+                        <controls:ModeCard x:Name="CardBalanced" Title="均衡" Subtitle="日常 · 平衡" Glyph="&#xE7FC;" Tag="1" Clicked="Card_Click" />
+                        <controls:ModeCard x:Name="CardTurbo" Title="狂暴" Subtitle="满血 · 高性能" Glyph="&#xE945;" Tag="2" Clicked="Card_Click" />
+                        <controls:ModeCard x:Name="CardCustom" Title="自定义" Subtitle="手动功耗墙" Glyph="&#xE90F;" Tag="3" Clicked="Card_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- 狂暴子模式：静音 / 高能 -->
+                <Border x:Name="TurboSubModePanel"
+                        Background="{ThemeResource McSurfaceContainerBrush}"
+                        CornerRadius="20"
+                        Padding="16"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="狂暴子模式" FontSize="13" FontWeight="SemiBold" />
+                            <TextBlock x:Name="TurboSubModeHint" Text="同步官方静音开关，Windows 走平衡、风扇更安静"
+                                       FontSize="11" Opacity="0.5" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Background="{ThemeResource McSurfaceContainerHighestBrush}" CornerRadius="20"
+                                Padding="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Grid x:Name="TurboSubModeSegmentHost">
+                                <Border x:Name="TurboSubModeIndicator" Width="92" Height="36" CornerRadius="17"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        Background="{ThemeResource McPrimaryContainerBrush}"
+                                        IsHitTestVisible="False">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform x:Name="TurboSubModeIndicatorTransform" />
+                                    </Border.RenderTransform>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="0">
+                                    <Button x:Name="TurboSilentButton" Width="92" Style="{StaticResource SubModeButtonStyle}"
+                                            Content="静音狂暴" Tag="0" Click="TurboSubMode_Click"
+                                            motion:PressFeedback.Suppress="True" />
+                                    <Button x:Name="TurboExtremeButton" Width="92" Style="{StaticResource SubModeButtonStyle}"
+                                            Content="高能狂暴" Tag="1" Click="TurboSubMode_Click"
+                                            motion:PressFeedback.Suppress="True" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- 功耗墙 -->
+                <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                    <StackPanel Spacing="16">
+                        <Grid>
+                            <TextBlock Text="当前模式功耗墙" FontSize="13" FontWeight="SemiBold" Opacity="0.8" />
+                            <TextBlock x:Name="ModeNameText" Text="均衡" FontSize="12" Opacity="0.55" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="{ThemeResource McSurfaceContainerHighBrush}" CornerRadius="8" Padding="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="PL1" FontSize="12" Opacity="0.6" />
+                                    <TextBlock x:Name="Pl1Value" Text="--" FontSize="32" FontWeight="SemiBold" />
+                                    <TextBlock Text="长时功耗 · W" FontSize="11" Opacity="0.5" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Background="{ThemeResource McSurfaceContainerHighBrush}" CornerRadius="8" Padding="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="PL2" FontSize="12" Opacity="0.6" />
+                                    <TextBlock x:Name="Pl2Value" Text="--" FontSize="32" FontWeight="SemiBold" />
+                                    <TextBlock Text="短时功耗 · W" FontSize="11" Opacity="0.5" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Background="{ThemeResource McSurfaceContainerHighBrush}" CornerRadius="8" Padding="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="PL4" FontSize="12" Opacity="0.6" />
+                                    <TextBlock x:Name="Pl4Value" Text="--" FontSize="32" FontWeight="SemiBold" />
+                                    <TextBlock Text="峰值功耗 · W" FontSize="11" Opacity="0.5" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 自定义功耗墙 -->
+                <Border
+                    x:Name="CustomPanel"
+                    Background="{ThemeResource McSurfaceContainerBrush}"
+                    CornerRadius="20"
+                    Padding="20"
+                    Visibility="Collapsed">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="自定义功耗墙" FontSize="13" FontWeight="SemiBold" Opacity="0.8" />
+
+                        <Grid>
+                            <TextBlock Text="PL1" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button x:Name="Pl1Minus" Style="{StaticResource StepButtonStyle}" Content="−" Click="Pl1_Minus" />
+                                <TextBlock x:Name="CustomPl1" Text="75" FontSize="20" FontWeight="SemiBold" Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button x:Name="Pl1Plus" Style="{StaticResource StepButtonStyle}" Content="+" Click="Pl1_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="PL2" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button x:Name="Pl2Minus" Style="{StaticResource StepButtonStyle}" Content="−" Click="Pl2_Minus" />
+                                <TextBlock x:Name="CustomPl2" Text="85" FontSize="20" FontWeight="SemiBold" Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button x:Name="Pl2Plus" Style="{StaticResource StepButtonStyle}" Content="+" Click="Pl2_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="PL4" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button x:Name="Pl4Minus" Style="{StaticResource StepButtonStyle}" Content="−" Click="Pl4_Minus" />
+                                <TextBlock x:Name="CustomPl4" Text="145" FontSize="20" FontWeight="SemiBold" Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button x:Name="Pl4Plus" Style="{StaticResource StepButtonStyle}" Content="+" Click="Pl4_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="TCC" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button x:Name="TccMinus" Style="{StaticResource StepButtonStyle}" Content="−" Click="Tcc_Minus" />
+                                <TextBlock x:Name="CustomTcc" Text="0" FontSize="20" FontWeight="SemiBold" Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button x:Name="TccPlus" Style="{StaticResource StepButtonStyle}" Content="+" Click="Tcc_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Button
+                            x:Name="ApplyCustom"
+                            Content="应用自定义功耗墙"
+                            Height="44"
+                            CornerRadius="22"
+                            HorizontalAlignment="Stretch"
+                            Click="ApplyCustom_Click" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 每挡功耗预设：默认折叠，右侧箭头展开 -->
+                <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                    <StackPanel Spacing="14">
+                        <Grid>
+                            <StackPanel Spacing="3" Margin="0,0,44,0">
+                                <TextBlock Text="每挡功耗预设" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="关闭时跟随 EC 出厂功耗墙"
+                                           FontSize="12" Opacity="0.55" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button x:Name="PresetToggle"
+                                    Style="{StaticResource McChevronButtonStyle}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Click="PresetToggle_Click" ToolTipService.ToolTip="展开/收起"
+                                    AutomationProperties.Name="展开每挡功耗预设">
+                                <FontIcon Glyph="&#xE70D;" FontSize="12">
+                                    <FontIcon.RenderTransform>
+                                        <RotateTransform x:Name="PresetChevronRotate" CenterX="6" CenterY="6" />
+                                    </FontIcon.RenderTransform>
+                                </FontIcon>
+                            </Button>
+                        </Grid>
+
+                        <Border x:Name="PresetBody" Height="0" Opacity="0" Visibility="Collapsed"
+                                RenderTransformOrigin="0.5,0">
+                            <StackPanel x:Name="PresetContent" Spacing="14">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="PresetOfficeTab" Content="办公" Tag="0" Height="34"
+                                    CornerRadius="17" Padding="18,0" Click="PresetMode_Click" />
+                            <Button x:Name="PresetBalanceTab" Content="均衡" Tag="1" Height="34"
+                                    CornerRadius="17" Padding="18,0" Click="PresetMode_Click" />
+                            <Button x:Name="PresetTurboTab" Content="狂暴" Tag="2" Height="34"
+                                    CornerRadius="17" Padding="18,0" Click="PresetMode_Click" />
+                        </StackPanel>
+
+                        <Grid>
+                            <TextBlock Text="启用当前挡位预设" FontSize="13" VerticalAlignment="Center" />
+                            <controls:M3Switch x:Name="PresetEnable" HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" Toggled="PresetEnable_Toggled" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="PL1" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource StepButtonStyle}" Content="−" Click="PresetPl1_Minus" />
+                                <TextBlock x:Name="PresetPl1Text" Text="75" FontSize="20" FontWeight="SemiBold"
+                                           Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource StepButtonStyle}" Content="+" Click="PresetPl1_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="PL2" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource StepButtonStyle}" Content="−" Click="PresetPl2_Minus" />
+                                <TextBlock x:Name="PresetPl2Text" Text="85" FontSize="20" FontWeight="SemiBold"
+                                           Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource StepButtonStyle}" Content="+" Click="PresetPl2_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="PL4" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource StepButtonStyle}" Content="−" Click="PresetPl4_Minus" />
+                                <TextBlock x:Name="PresetPl4Text" Text="145" FontSize="20" FontWeight="SemiBold"
+                                           Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource StepButtonStyle}" Content="+" Click="PresetPl4_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="TCC 偏移" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource StepButtonStyle}" Content="−" Click="PresetTcc_Minus" />
+                                <TextBlock x:Name="PresetTccText" Text="10" FontSize="20" FontWeight="SemiBold"
+                                           Width="56" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource StepButtonStyle}" Content="+" Click="PresetTcc_Plus" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Button x:Name="ApplyPreset" Content="应用预设" Height="44" CornerRadius="22"
+                                HorizontalAlignment="Stretch" Click="ApplyPreset_Click" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 显卡超频：可调范围对齐官方控制中心（核心 0–250、显存 0–1000）。 -->
+                <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                    <StackPanel Spacing="16">
+                        <Grid>
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="显卡超频" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="可能增加温度与功耗" FontSize="12" Opacity="0.55" />
+                                <TextBlock x:Name="OcCurrentText" Text="驱动当前偏移：读取中" FontSize="11" Opacity="0.55" />
+                            </StackPanel>
+                            <controls:M3Switch
+                                x:Name="OcSwitch"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Toggled="Oc_Toggled" />
+                        </Grid>
+
+                        <StackPanel Spacing="8">
+                            <Grid>
+                                <TextBlock Text="核心" FontSize="12" Opacity="0.6" VerticalAlignment="Center" />
+                                <TextBlock x:Name="OcCoreValue" Text="+100 MHz" FontSize="12" Opacity="0.8"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <controls:M3Slider x:Name="OcCoreSlider" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="核心偏移" />
+                            <Grid Margin="0,4,0,0">
+                                <TextBlock Text="显存" FontSize="12" Opacity="0.6" VerticalAlignment="Center" />
+                                <TextBlock x:Name="OcMemValue" Text="+200 MHz" FontSize="12" Opacity="0.8"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <controls:M3Slider x:Name="OcMemSlider" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="显存偏移" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 风扇强冷 -->
+                <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="20" Padding="20">
+                    <Grid>
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="风扇强冷" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="强制风扇全速，关闭后恢复 EC 自动曲线" FontSize="12" Opacity="0.55" />
+                        </StackPanel>
+                        <controls:M3Switch
+                            x:Name="FanBoostSwitch"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Toggled="FanBoost_Toggled" />
+                    </Grid>
+                </Border>
+
+                <TextBlock
+                    x:Name="StatusText"
+                    FontSize="12"
+                    Opacity="0.6"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

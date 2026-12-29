@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Controls.M3Slider"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Height="48"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Center"
+    IsTabStop="True"
+    UseSystemFocusVisuals="False">
+
+    <Grid x:Name="Host" Background="Transparent">
+        <Canvas x:Name="Surface">
+            <!-- M3E XS 轨道：高 16 / 全圆角 8。横向 primary + secondaryContainer；
+                 纵向 L：宽 56 / 圆角 16。 -->
+            <Border
+                x:Name="TrackRemaining"
+                Height="16"
+                CornerRadius="8"
+                Background="{ThemeResource McSecondaryContainerBrush}"
+                IsHitTestVisible="False" />
+
+            <!-- 已完成轨道：primary。 -->
+            <Border
+                x:Name="TrackActive"
+                Height="16"
+                CornerRadius="8"
+                Background="{ThemeResource McPrimaryBrush}"
+                IsHitTestVisible="False" />
+
+            <!-- 末端停止点：4dp，距轨道末端 6dp。 -->
+            <Border
+                x:Name="StopIndicator"
+                Width="4"
+                Height="4"
+                CornerRadius="2"
+                Background="{ThemeResource McPrimaryBrush}"
+                IsHitTestVisible="False" />
+
+            <!-- 手柄整体容器：state layer / 焦点环；横向 S 为 44×44，纵向 L 为 68×68。 -->
+            <Grid
+                x:Name="ThumbVisual"
+                Width="44"
+                Height="44"
+                IsHitTestVisible="False">
+                <!-- M3E 滑杆手柄不要圆形 hover 高光；按下靠手柄收窄，
+                     只有键盘焦点才显示外环。 -->
+                <Border
+                    x:Name="FocusRing"
+                    Width="44"
+                    Height="44"
+                    CornerRadius="22"
+                    BorderThickness="2"
+                    BorderBrush="{ThemeResource McPrimaryBrush}"
+                    Opacity="0" />
+
+                <!-- 手柄是细长线：横向 S 为 4×44，纵向 L 为 68×4；按下厚度收缩到 2。 -->
+                <Border
+                    x:Name="Thumb"
+                    Width="4"
+                    Height="44"
+                    CornerRadius="2"
+                    Background="{ThemeResource McPrimaryBrush}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- 轨道内图标：仅纵向 L 尺寸显示，32dp，跟随手柄在填充侧。 -->
+            <FontIcon
+                x:Name="TrackGlyph"
+                Glyph=""
+                FontFamily="Segoe Fluent Icons"
+                FontSize="32"
+                Width="32"
+                Height="32"
+                Visibility="Collapsed"
+                IsHitTestVisible="False" />
+
+            <!-- M3E 数值指示器：扁胶囊，高 28 / 全圆角 14，距手柄 12；
+                 无尖角、无尾巴。 -->
+            <Grid
+                x:Name="ValueIndicator"
+                MinWidth="44"
+                Height="28"
+                Visibility="Collapsed"
+                Opacity="0"
+                IsHitTestVisible="False"
+                RenderTransformOrigin="0.5,1">
+                <Grid.RenderTransform>
+                    <ScaleTransform x:Name="ValueIndicatorScale" ScaleX="0.92" ScaleY="0.92" />
+                </Grid.RenderTransform>
+                <Border
+                    Height="28"
+                    MinWidth="44"
+                    Padding="12,0"
+                    CornerRadius="14"
+                    Background="{ThemeResource McPrimaryContainerBrush}">
+                    <TextBlock
+                        x:Name="ValueText"
+                        FontFamily="{StaticResource AppFontFamily}"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource McOnPrimaryContainerBrush}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                </Border>
+            </Grid>
+        </Canvas>
+    </Grid>
+</UserControl>

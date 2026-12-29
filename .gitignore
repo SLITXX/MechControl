@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.cache
+# 调试截图 / UIA 抓取产物
+tools/*.png
+tools/*.txt
+tools/*.log

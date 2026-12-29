@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="MechControl.TrayMenuWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:motion="using:MechControl.Motion">
+
+    <Grid x:Name="RootGrid" Background="{ThemeResource McSurfaceContainerSolidBrush}"
+          KeyDown="Root_KeyDown">
+        <Grid.Resources>
+            <Style x:Key="TrayMenuRowStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+                <Setter Property="Height" Value="26" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="8,0" />
+                <!-- 行高 26 → 13 全圆胶囊；hover/pressed state layer 与按钮同一边界。 -->
+                <Setter Property="CornerRadius" Value="13" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <!-- 三段式保留 hover state layer；按钮本身与轨道内边距对齐，
+                 state layer 只在 54×24 的按钮范围内显示，不会超出轨道。 -->
+            <Style x:Key="ModeButtonStyle" TargetType="Button" BasedOn="{StaticResource McButtonStyle}">
+                <Setter Property="Width" Value="54" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="FontSize" Value="10" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+        </Grid.Resources>
+
+        <Border x:Name="PanelSurface"
+                Background="{ThemeResource McSurfaceContainerSolidBrush}"
+                CornerRadius="14" Padding="5"
+                RenderTransformOrigin="0.5,1">
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="PanelScale" />
+            </Border.RenderTransform>
+            <StackPanel Spacing="0">
+                <!-- M3E 液态三段：办公 / 均衡 / 狂暴 -->
+                <Border Background="{ThemeResource McSurfaceContainerHighestBrush}"
+                        CornerRadius="14" Height="28" Padding="2"
+                        Margin="2,0,2,4">
+                    <Grid x:Name="ModeSegmentHost">
+                        <Border x:Name="ModeIndicator" Width="54" Height="24" CornerRadius="12"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Background="{ThemeResource McPrimaryContainerBrush}"
+                                IsHitTestVisible="False">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="ModeIndicatorTransform" />
+                            </Border.RenderTransform>
+                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="ModeOffice" Content="办公" Tag="0"
+                                    Style="{StaticResource ModeButtonStyle}" Click="Mode_Click"
+                                    motion:PressFeedback.Suppress="True" />
+                            <Button x:Name="ModeBalanced" Content="均衡" Tag="1"
+                                    Style="{StaticResource ModeButtonStyle}" Click="Mode_Click"
+                                    motion:PressFeedback.Suppress="True" />
+                            <Button x:Name="ModeTurbo" Content="狂暴" Tag="2"
+                                    Style="{StaticResource ModeButtonStyle}" Click="Mode_Click"
+                                    motion:PressFeedback.Suppress="True" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Button x:Name="ShowMainRow" Style="{StaticResource TrayMenuRowStyle}" Click="ShowMain_Click">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE80F;" FontSize="12" Opacity="0.8" />
+                        <TextBlock Grid.Column="1" Text="显示主界面" FontSize="11" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Button x:Name="FanBoostRow" Style="{StaticResource TrayMenuRowStyle}" Click="FanBoostRow_Click">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE9CA;" FontSize="12" Opacity="0.8" />
+                        <TextBlock Grid.Column="1" Text="一键强冷" FontSize="11" VerticalAlignment="Center" />
+                        <TextBlock x:Name="FanBoostHint" Grid.Column="2" Text="关闭"
+                                   FontSize="10" Opacity="0.55" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Button x:Name="SettingsRow" Style="{StaticResource TrayMenuRowStyle}"
+                        Margin="0,3,0,0" Click="Settings_Click">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE713;" FontSize="12" Opacity="0.8" />
+                        <TextBlock Grid.Column="1" Text="设置" FontSize="11" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Button x:Name="ExitRow" Style="{StaticResource TrayMenuRowStyle}" Click="Exit_Click">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon x:Name="ExitIcon" Glyph="&#xE7E8;" FontSize="12" Opacity="0.85" />
+                        <TextBlock x:Name="ExitText" Grid.Column="1" Text="退出 MechControl"
+                                   FontSize="11" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

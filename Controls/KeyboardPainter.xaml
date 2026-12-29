@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Controls.KeyboardPainter"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MechControl.Controls">
+
+    <StackPanel Spacing="10">
+        <Grid>
+            <StackPanel Spacing="2">
+                <TextBlock Text="逐键上色" FontSize="14" FontWeight="SemiBold" />
+                <TextBlock Text="左键上色 · 右键擦除 · 拖动可连续涂抹" FontSize="11" Opacity="0.55" />
+            </StackPanel>
+            <TextBlock x:Name="CountText" Text="已上色 0 键" FontSize="11" Opacity="0.55"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <Border Background="{ThemeResource McSurfaceContainerLowestBrush}" CornerRadius="16" Padding="8">
+            <Grid x:Name="BoardHost" Height="160" Background="Transparent">
+                <Canvas x:Name="Surface" Background="Transparent" />
+            </Grid>
+        </Border>
+
+        <Border Background="{ThemeResource McSurfaceContainerBrush}" CornerRadius="16" Padding="12">
+            <StackPanel Spacing="8">
+                <Grid>
+                    <TextBlock Text="颜色" FontSize="13" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <TextBlock x:Name="HexText" Text="#00E5D0" FontSize="11" Opacity="0.55"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="ClearButton" Content="清除" Height="28" Padding="10,0"
+                                Style="{StaticResource TextButtonStyle}" Click="Clear_Click" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button x:Name="SwatchCyan" Width="32" Height="32" CornerRadius="16" BorderThickness="0"
+                            Background="#00E5D0" Tag="#00E5D0" Click="Swatch_Click" />
+                    <Button x:Name="SwatchBlue" Width="32" Height="32" CornerRadius="16" BorderThickness="0"
+                            Background="#4C8DFF" Tag="#4C8DFF" Click="Swatch_Click" />
+                    <Button x:Name="SwatchPurple" Width="32" Height="32" CornerRadius="16" BorderThickness="0"
+                            Background="#B388FF" Tag="#B388FF" Click="Swatch_Click" />
+                    <Button x:Name="SwatchPink" Width="32" Height="32" CornerRadius="16" BorderThickness="0"
+                            Background="#FF7EB6" Tag="#FF7EB6" Click="Swatch_Click" />
+                    <Button x:Name="SwatchOrange" Width="32" Height="32" CornerRadius="16" BorderThickness="0"
+                            Background="#FFA726" Tag="#FFA726" Click="Swatch_Click" />
+                    <Button x:Name="SwatchGreen" Width="32" Height="32" CornerRadius="16" BorderThickness="0"
+                            Background="#5DD97A" Tag="#5DD97A" Click="Swatch_Click" />
+                    <Button x:Name="SwatchWhite" Width="32" Height="32" CornerRadius="16" BorderThickness="0"
+                            Background="#F2F2F2" Tag="#F2F2F2" Click="Swatch_Click" />
+                </StackPanel>
+                <controls:HsvColorBar x:Name="Hsv" ColorChanged="Hsv_ColorChanged" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

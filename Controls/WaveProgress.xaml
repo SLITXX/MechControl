@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Controls.WaveProgress"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="Host" Background="Transparent">
+        <!-- 未完成部分：从活动段之后开始，不与波浪重叠 -->
+        <Path
+            x:Name="TrackPath"
+            StrokeStartLineCap="Round"
+            StrokeEndLineCap="Round" />
+        <!-- 已完成部分：粗波浪线 -->
+        <Path
+            x:Name="WavePath"
+            StrokeStartLineCap="Round"
+            StrokeEndLineCap="Round"
+            StrokeLineJoin="Round" />
+        <!-- 接近满值但未满时，剩余轨道太短看不清；在终点画一个 M3 stop indicator 小圆点。 -->
+        <Canvas IsHitTestVisible="False">
+            <Ellipse
+                x:Name="StopDot"
+                Width="4"
+                Height="4"
+                Opacity="0.8"
+                RenderTransformOrigin="0.5,0.5"
+                Visibility="Collapsed">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="StopDotScale" ScaleX="0" ScaleY="0" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+        </Canvas>
+    </Grid>
+</UserControl>

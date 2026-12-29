@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Controls.AnimatedNumber"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.RenderTransform>
+        <TranslateTransform x:Name="RootShift" />
+    </UserControl.RenderTransform>
+
+    <Grid x:Name="ClipHost">
+        <TextBlock
+            x:Name="OutText"
+            FontFamily="{StaticResource AppFontFamily}"
+            FontSize="{Binding FontSize, ElementName=Root}"
+            FontWeight="{Binding FontWeight, ElementName=Root}"
+            Foreground="{Binding Foreground, ElementName=Root}"
+            TextAlignment="{Binding TextAlignment, ElementName=Root}"
+            Opacity="0">
+            <TextBlock.RenderTransform>
+                <TranslateTransform x:Name="OutShift" />
+            </TextBlock.RenderTransform>
+        </TextBlock>
+
+        <TextBlock
+            x:Name="InText"
+            FontFamily="{StaticResource AppFontFamily}"
+            FontSize="{Binding FontSize, ElementName=Root}"
+            FontWeight="{Binding FontWeight, ElementName=Root}"
+            Foreground="{Binding Foreground, ElementName=Root}"
+            TextAlignment="{Binding TextAlignment, ElementName=Root}"
+            Opacity="1">
+            <TextBlock.RenderTransform>
+                <TranslateTransform x:Name="InShift" />
+            </TextBlock.RenderTransform>
+        </TextBlock>
+    </Grid>
+</UserControl>

@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MechControl.Pages.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MechControl.Controls">
+
+    <UserControl.Resources>
+        <!-- 键控样式不会继承隐式 TextBlock 样式，字体必须显式写死。 -->
+        <Style x:Key="MetricNameStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="MetricValueStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="PanelStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource McSurfaceContainerBrush}" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Padding" Value="20" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="3*" />
+            <RowDefinition Height="2*" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <Grid x:Name="DashboardHeader" Margin="0,0,0,14">
+            <StackPanel Spacing="3">
+                <TextBlock Text="仪表盘" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock Text="耀世 16 Ultra · X6AR55" FontSize="12" Opacity="0.55" />
+            </StackPanel>
+
+            <!-- 左锚定：刷新按钮变宽时，左右两侧一起被挤开；右边缘允许伸进页面右留白。 -->
+            <StackPanel x:Name="HeaderActions" Orientation="Horizontal" Spacing="8"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0">
+                <StackPanel.RenderTransform>
+                    <TranslateTransform x:Name="HeaderActionsTransform" />
+                </StackPanel.RenderTransform>
+                <!-- 同一个按钮：平时是刷新圆形按钮；传感器离线时液体拉长成「重试」胶囊。 -->
+                <Button x:Name="SensorRefreshButton" Style="{StaticResource McButtonStyle}"
+                        Height="30" MinHeight="0" Width="32" CornerRadius="15" Padding="0"
+                        HorizontalAlignment="Right" Click="SensorRefresh_Click"
+                        Background="{ThemeResource McSecondaryContainerBrush}"
+                        ToolTipService.ToolTip="刷新传感器数据">
+                    <StackPanel Orientation="Horizontal" Spacing="6"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <!-- 图标和 M3E 7 形状 loader 共用同一个位置，完成时 140ms 交叉淡回。 -->
+                        <Grid Width="22" Height="22" VerticalAlignment="Center">
+                            <FontIcon x:Name="RefreshIcon" Glyph="&#xE72C;" FontSize="13"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Foreground="{ThemeResource McOnSecondaryContainerBrush}" />
+                            <Polygon x:Name="RefreshLoader" Width="20" Height="20"
+                                     Visibility="Collapsed"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     Fill="{ThemeResource McPrimaryBrush}">
+                                <Polygon.RenderTransform>
+                                    <RotateTransform x:Name="RefreshLoaderRotate"
+                                                     CenterX="10" CenterY="10" />
+                                </Polygon.RenderTransform>
+                            </Polygon>
+                        </Grid>
+                        <TextBlock x:Name="SensorStatusText" Text="传感器离线 · 重试" FontSize="11"
+                                   Opacity="0" Visibility="Collapsed"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource McOnTertiaryContainerBrush}" />
+                    </StackPanel>
+                </Button>
+                <Border Background="{ThemeResource McSecondaryContainerBrush}"
+                        Height="28" CornerRadius="14" Padding="14,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="ModeChip" Text="均衡" FontSize="12"
+                               VerticalAlignment="Center" HorizontalAlignment="Center"
+                               Foreground="{ThemeResource McOnSecondaryContainerBrush}" />
+                </Border>
+                <Border Background="{ThemeResource McPrimaryContainerBrush}"
+                        Height="28" CornerRadius="14" Padding="14,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="PowerChip" Text="已插电" FontSize="12"
+                               VerticalAlignment="Center" HorizontalAlignment="Center"
+                               Foreground="{ThemeResource McOnPrimaryContainerBrush}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- 上排：CPU / GPU -->
+        <Grid Grid.Row="1" ColumnSpacing="8" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource PanelStyle}" CornerRadius="20,8,8,20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="1*" />
+                        <RowDefinition Height="2*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE950;" FontSize="18" Opacity="0.8" />
+                            <TextBlock Text="处理器" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="CpuFreqValue" Text="--" FontSize="12" Opacity="0.55"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border x:Name="CpuOverheatGlow" Grid.Row="1" Width="180" Height="64"
+                            CornerRadius="16" Background="{ThemeResource McErrorBrush}"
+                            Opacity="0" IsHitTestVisible="False"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-8,-4,0,0" />
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,12,0,14">
+                        <controls:AnimatedNumber x:Name="CpuTempValue" Text="--" FontSize="40" FontWeight="SemiBold" />
+                        <TextBlock Text="°C" FontSize="13" Opacity="0.45" VerticalAlignment="Bottom" Margin="0,0,0,7" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Spacing="14" VerticalAlignment="Center">
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="使用率" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="CpuLoadValue" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="CpuLoadWave" Height="12" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="功耗" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="CpuPowerValue" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="CpuPowerWave" Height="12" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <controls:Sparkline x:Name="CpuSpark" Grid.Row="3" Margin="0,16,0,0" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource PanelStyle}" CornerRadius="8,20,20,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="1*" />
+                        <RowDefinition Height="2*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE7F4;" FontSize="18" Opacity="0.8" />
+                            <TextBlock Text="显卡" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="GpuFreqValue" Text="--" FontSize="12" Opacity="0.55"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border x:Name="GpuOverheatGlow" Grid.Row="1" Width="180" Height="64"
+                            CornerRadius="16" Background="{ThemeResource McErrorBrush}"
+                            Opacity="0" IsHitTestVisible="False"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-8,-4,0,0" />
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,12,0,14">
+                        <controls:AnimatedNumber x:Name="GpuTempValue" Text="--" FontSize="40" FontWeight="SemiBold" />
+                        <TextBlock Text="°C" FontSize="13" Opacity="0.45" VerticalAlignment="Bottom" Margin="0,0,0,7" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Spacing="14" VerticalAlignment="Center">
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="使用率" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="GpuLoadValue" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="GpuLoadWave" Height="12" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="功耗" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="GpuPowerValue" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="GpuPowerWave" Height="12" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <controls:Sparkline x:Name="GpuSpark" Grid.Row="3" Margin="0,16,0,0" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 下排：内存 / 风扇 / 存储 -->
+        <Grid Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 内存 -->
+            <Border Style="{StaticResource PanelStyle}" CornerRadius="20,8,8,20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE7F1;" FontSize="16" Opacity="0.7" />
+                        <TextBlock Text="内存" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <controls:AnimatedNumber x:Name="MemUsedValue" Text="--" FontSize="26" FontWeight="SemiBold"
+                                                     Foreground="{ThemeResource McOnSurfaceBrush}" />
+                            <TextBlock x:Name="MemTotalValue" Text="/ -- GB" FontSize="13" Opacity="0.5" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                        </StackPanel>
+                        <controls:WaveProgress x:Name="MemWave" Height="14" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="MemLoadValue" Grid.Row="2" Text="--" FontSize="12" Opacity="0.55" />
+                </Grid>
+            </Border>
+
+            <!-- 风扇 -->
+            <Border Grid.Column="1" Style="{StaticResource PanelStyle}" CornerRadius="8,8,8,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:FanGlyph x:Name="FanIcon" Width="18" Height="18" Opacity="0.75"
+                                           RenderTransformOrigin="0.5,0.5" />
+                        <TextBlock Text="风扇转速" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="14">
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="处理器" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="Fan1Value" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="Fan1Wave" Height="12" />
+                        </StackPanel>
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="显卡" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="Fan2Value" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="Fan2Wave" Height="12" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 存储 -->
+            <Border Grid.Column="2" Style="{StaticResource PanelStyle}" CornerRadius="8,20,20,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xEDA2;" FontSize="16" Opacity="0.7" />
+                        <TextBlock Text="存储" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="14">
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="C:" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="DriveCValue" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="DriveCWave" Height="12" />
+                        </StackPanel>
+                        <StackPanel Spacing="7">
+                            <Grid>
+                                <TextBlock Text="D:" Style="{StaticResource MetricNameStyle}" />
+                                <TextBlock x:Name="DriveDValue" Text="--" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+                            <controls:WaveProgress x:Name="DriveDWave" Height="12" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
